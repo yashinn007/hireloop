@@ -19,10 +19,10 @@ export default function Navbar() {
         <NavLinks href={"/"}>Home</NavLinks>
       </li>
       <li>
-        <NavLinks href={"/browse-jobs"}>Browse Jobs</NavLinks>
+        <NavLinks href={"/jobs"}>Browse Jobs</NavLinks>
       </li>
       <li>
-        <NavLinks href={"/company"}>Company</NavLinks>
+        <NavLinks href={"/companies"}>Companies</NavLinks>
       </li>
       <li>
         <NavLinks href={"/pricing"}>Pricing</NavLinks>
