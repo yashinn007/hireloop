@@ -26,7 +26,7 @@ const SignupPage = () => {
 
     const formData = new FormData(e.currentTarget);
     const userData = Object.fromEntries(formData.entries());
-    console.log(userData);
+    const plan = userData.role === "seeker" ? "seeker_free" : "recruiter_free";
 
     const { data, error } = await authClient.signUp.email({
       name: userData.name,
@@ -34,6 +34,7 @@ const SignupPage = () => {
       password: userData.password,
       image: userData.image,
       role: userData.role,
+      plan: plan,
     });
 
     if (data) {

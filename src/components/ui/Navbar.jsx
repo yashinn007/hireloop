@@ -25,7 +25,7 @@ export default function Navbar() {
         <NavLinks href={"/companies"}>Companies</NavLinks>
       </li>
       <li>
-        <NavLinks href={"/pricing"}>Pricing</NavLinks>
+        <NavLinks href={"/plans"}>Pricing</NavLinks>
       </li>
     </>
   );
