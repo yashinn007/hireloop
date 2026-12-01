@@ -16,8 +16,7 @@ import toast from "react-hot-toast";
 
 const LoginPage = () => {
   const searchParams = useSearchParams();
-
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const redirectTo = searchParams.get("redirect") || "/";
 
   const handelLoginForm = async (e) => {
     e.preventDefault();
@@ -40,14 +39,13 @@ const LoginPage = () => {
       if (data) {
         toast.success("Login Successful");
 
-        const targetUrl = new URL(callbackUrl, window.location.origin);
-
-        const safeCallbackUrl =
+        const targetUrl = new URL(redirectTo, window.location.origin);
+        const safeRedirectTo =
           targetUrl.origin === window.location.origin
             ? targetUrl.pathname + targetUrl.search + targetUrl.hash
             : "/";
 
-        window.location.replace(safeCallbackUrl);
+        window.location.replace(safeRedirectTo);
       }
     } catch (error) {
       toast.error("Something went wrong!");
@@ -112,7 +110,7 @@ const LoginPage = () => {
         </Form>
         <p className="text-gray-500 text-xs text-center mt-3">
           Do not have an account?{" "}
-          <Link href={"/signup"}>
+          <Link href={`/signup?redirect=${redirectTo}`}>
             <span className="text-blue-500 ">Signup</span>
           </Link>
         </p>

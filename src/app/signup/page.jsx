@@ -13,10 +13,14 @@ import {
   RadioGroup,
 } from "@heroui/react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 
 const SignupPage = () => {
+  const searchParams = useSearchParams();
+
+  const redirectTo = searchParams.get("redirect") || "/";
+
   const handelSignupForm = async (e) => {
     e.preventDefault();
 
@@ -34,7 +38,15 @@ const SignupPage = () => {
 
     if (data) {
       toast.success(" Signup Successfull");
-      redirect("/");
+
+      //router.push(redirectTo);
+      const targetUrl = new URL(redirectTo, window.location.origin);
+      const safeRedirectTo =
+        targetUrl.origin === window.location.origin
+          ? targetUrl.pathname + targetUrl.search + targetUrl.hash
+          : "/";
+
+      window.location.replace(safeRedirectTo);
     }
     if (error) {
       if (
@@ -147,7 +159,7 @@ const SignupPage = () => {
 
         <p className="text-gray-500 text-xs text-center mt-3">
           Already have an account?{" "}
-          <Link href={"/login"}>
+          <Link href={`/login?redirect=${redirectTo}`}>
             <span className="text-blue-500 ">Login</span>
           </Link>
         </p>

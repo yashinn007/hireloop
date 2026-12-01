@@ -110,7 +110,7 @@ const JobCard = ({ job }) => {
       {/* Apply Button */}
       <Card.Footer className="mt-5 border-t border-white/10 p-0 pt-4">
         <Link
-          href={`/jobs/${_id}/apply`}
+          href={`/jobs/${_id}`}
           className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-purple-400"
         >
           Apply Now
