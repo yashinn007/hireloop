@@ -30,6 +30,7 @@ const JobApply = ({ job, applicant }) => {
       coverLetter: formData.get("coverLetter"),
       expectedSalary: formData.get("expectedSalary"),
       additionalInfo: formData.get("additionalInfo"),
+      status: "applied",
     };
 
     //console.log(submissionData);

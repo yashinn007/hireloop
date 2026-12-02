@@ -12,6 +12,9 @@ import {
   FiFileText,
   FiCreditCard,
   FiSettings,
+  FiUsers,
+  FiLayers,
+  FiBriefcase,
 } from "react-icons/fi";
 import { Button, Drawer } from "@heroui/react";
 import Link from "next/link";
@@ -69,9 +72,24 @@ export async function DashboardSidebar() {
       label: "Settings",
     },
   ];
+
+  const adminNavLinks = [
+    { icon: FiGrid, href: "/dashboard/admin", label: "Dashboard" },
+    { icon: FiUsers, href: "/dashboard/admin/users", label: "Users" },
+    { icon: FiLayers, href: "/dashboard/admin/companies", label: "Companies" },
+    { icon: FiBriefcase, href: "/dashboard/admin/jobs", label: "Jobs" },
+    {
+      icon: FiCreditCard,
+      href: "/dashboard/admin/payments",
+      label: "Payments",
+    },
+    { icon: FiSettings, href: "/dashboard/admin/settings", label: "Settings" },
+  ];
+
   const navLinksMap = {
     seeker: seekerNavLinks,
     recruiter: recruiterNavLink,
+    admin: adminNavLinks,
   };
 
   const navItems = navLinksMap[user?.role || "seeker"];

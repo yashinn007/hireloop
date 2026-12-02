@@ -37,6 +37,11 @@ export default function Navbar() {
           <NavLinks href={"/dashboard/recruiter"}>Dashboard</NavLinks>
         </li>
       )}
+      {user?.role === "admin" && (
+        <li>
+          <NavLinks href={"/dashboard/admin"}>Dashboard</NavLinks>
+        </li>
+      )}
     </>
   );
 
