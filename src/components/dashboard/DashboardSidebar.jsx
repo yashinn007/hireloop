@@ -1,18 +1,26 @@
 import {
   PencilToSquare,
   SquareChartBar,
-  Envelope,
-  Gear,
   House,
   LayoutSideContentLeft,
-  Magnifier,
   Person,
 } from "@gravity-ui/icons";
+import {
+  FiGrid,
+  FiSearch,
+  FiBookmark,
+  FiFileText,
+  FiCreditCard,
+  FiSettings,
+} from "react-icons/fi";
 import { Button, Drawer } from "@heroui/react";
 import Link from "next/link";
+import { getUserSession } from "@/lib/core/session";
 
-export function DashboardSidebar() {
-  const navItems = [
+export async function DashboardSidebar() {
+  const user = await getUserSession();
+
+  const recruiterNavLink = [
     { icon: House, href: "/dashboard/recruiter", label: "Home" },
     { icon: SquareChartBar, href: "/dashboard/recruiter/jobs", label: "Jobs" },
     {
@@ -28,6 +36,45 @@ export function DashboardSidebar() {
     // { icon: Envelope, label: "Messages" },
     // { icon: Gear, label: "Settings" },
   ];
+
+  const seekerNavLinks = [
+    {
+      icon: FiGrid,
+      href: "/dashboard/seeker",
+      label: "Dashboard",
+    },
+    {
+      icon: FiSearch,
+      href: "/dashboard/seeker/jobs",
+      label: "Jobs",
+    },
+    {
+      icon: FiBookmark,
+      href: "/dashboard/seeker/saved-jobs",
+      label: "Saved Jobs",
+    },
+    {
+      icon: FiFileText,
+      href: "/dashboard/seeker/applications",
+      label: "Applications",
+    },
+    {
+      icon: FiCreditCard,
+      href: "/dashboard/seeker/billing",
+      label: "Billing",
+    },
+    {
+      icon: FiSettings,
+      href: "/settings",
+      label: "Settings",
+    },
+  ];
+  const navLinksMap = {
+    seeker: seekerNavLinks,
+    recruiter: recruiterNavLink,
+  };
+
+  const navItems = navLinksMap[user?.role || "seeker"];
 
   const navContent = (
     <nav className="flex flex-col gap-1">
