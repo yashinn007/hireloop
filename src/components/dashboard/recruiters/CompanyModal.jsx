@@ -10,7 +10,6 @@ const CompanyModal = ({ isOpen, onClose, onSubmit, isSubmitting, company }) => {
 
     const formData = new FormData(e.currentTarget);
     const CompanyData = Object.fromEntries(formData.entries());
-    console.log(CompanyData);
 
     onSubmit(CompanyData);
   };

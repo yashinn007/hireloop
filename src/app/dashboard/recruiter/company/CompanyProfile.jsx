@@ -51,7 +51,7 @@ const CompanyProfile = ({ recruiter, recruiterCompany }) => {
 
       let result;
 
-      if (!company?._id) {
+      if (!company?._id && company?.status) {
         // Update existing company
         result = await companyAPI.update(
           company.companyId,
@@ -61,7 +61,7 @@ const CompanyProfile = ({ recruiter, recruiterCompany }) => {
       } else {
         // Create new company using Server Action
         CompanyData.recruiterId = recruiter?.id;
-        console.log("goa mara:", CompanyData);
+        CompanyData.status = "Pending";
         result = await createCompany(CompanyData);
       }
 
