@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+
 import {
   FiSearch,
   FiMapPin,
@@ -12,84 +14,93 @@ import {
 } from "react-icons/fi";
 
 import JobCard from "@/components/jobs/JobsCard";
+import JobsPagination from "./JobsPagination";
 
-const JobFilters = ({ jobs = [] }) => {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [jobType, setJobType] = useState("all");
-  const [location, setLocation] = useState("all");
-  const [workplace, setWorkplace] = useState("all");
-  const [salary, setSalary] = useState("all");
+const JobFilters = ({ jobs = [], filterOptions = {}, pagination }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  // Get unique filter options from job data
-  const categories = [
-    ...new Set(jobs.map((job) => job.category).filter(Boolean)),
-  ];
+  const queryString = searchParams.toString();
 
-  const jobTypes = [...new Set(jobs.map((job) => job.jobType).filter(Boolean))];
+  // Filter values from URL
+  const category = searchParams.get("category") || "all";
+  const jobType = searchParams.get("jobType") || "all";
+  const location = searchParams.get("location") || "all";
+  const workplace = searchParams.get("workplace") || "all";
+  const salary = searchParams.get("salary") || "all";
 
-  const locations = [...new Set(jobs.map((job) => job.city).filter(Boolean))];
+  const [search, setSearch] = useState(searchParams.get("search") || "");
 
-  // Filter jobs
-  const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
-      const searchTerm = search.toLowerCase().trim();
+  // Filter options
+  const categories = filterOptions.categories || [];
+  const jobTypes = filterOptions.jobTypes || [];
+  const locations = filterOptions.locations || [];
 
-      // Search by title, company, category and description
-      const matchesSearch =
-        !searchTerm ||
-        [
-          job.title,
-          job.companyName,
-          job.category,
-          job.city,
-          job.location,
-          job.responsibilities,
-          job.requirements,
-        ].some((value) => value?.toLowerCase().includes(searchTerm));
+  // Update URL Query Parameters
+  const updateQuery = (key, value) => {
+    const params = new URLSearchParams(searchParams.toString());
 
-      // Category filter
-      const matchesCategory = category === "all" || job.category === category;
+    if (value && value !== "all") {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
 
-      // Job type filter
-      const matchesJobType = jobType === "all" || job.jobType === jobType;
+    // Reset pagination when filters change
+    params.delete("page");
 
-      // Location filter
-      const matchesLocation = location === "all" || job.city === location;
+    const query = params.toString();
 
-      // Remote / On-site filter
-      const matchesWorkplace =
-        workplace === "all" ||
-        (workplace === "remote" && job.isRemote === true) ||
-        (workplace === "onsite" && job.isRemote === false);
-
-      // Minimum salary filter
-      const matchesSalary =
-        salary === "all" || Number(job.salaryMax) >= Number(salary);
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesJobType &&
-        matchesLocation &&
-        matchesWorkplace &&
-        matchesSalary
-      );
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
     });
-  }, [jobs, search, category, jobType, location, workplace, salary]);
-
-  // Reset all filters
-  const clearFilters = () => {
-    setSearch("");
-    setCategory("all");
-    setJobType("all");
-    setLocation("all");
-    setWorkplace("all");
-    setSalary("all");
   };
 
+  // Sync search input with URL
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+  }, [queryString]);
+
+  // Search debounce
+  useEffect(() => {
+    const currentSearch = searchParams.get("search") || "";
+
+    if (search.trim() === currentSearch) return;
+
+    const timer = setTimeout(() => {
+      updateQuery("search", search.trim());
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Clear all filters
+  const clearFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    [
+      "search",
+      "category",
+      "jobType",
+      "location",
+      "workplace",
+      "salary",
+      "page",
+    ].forEach((key) => params.delete(key));
+
+    setSearch("");
+
+    const query = params.toString();
+
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  // Check active filters
   const hasActiveFilters =
-    search ||
+    search.trim() !== "" ||
     category !== "all" ||
     jobType !== "all" ||
     location !== "all" ||
@@ -110,6 +121,7 @@ const JobFilters = ({ jobs = [] }) => {
               <FiSliders className="text-purple-400" />
               Find Your Dream Job
             </h2>
+
             <p className="mt-1 text-sm text-gray-400">
               Search and filter jobs to find the right opportunity.
             </p>
@@ -154,10 +166,11 @@ const JobFilters = ({ jobs = [] }) => {
 
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => updateQuery("category", e.target.value)}
               className={selectClass}
             >
               <option value="all">All Categories</option>
+
               {categories.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -175,10 +188,11 @@ const JobFilters = ({ jobs = [] }) => {
 
             <select
               value={jobType}
-              onChange={(e) => setJobType(e.target.value)}
+              onChange={(e) => updateQuery("jobType", e.target.value)}
               className={selectClass}
             >
               <option value="all">All Job Types</option>
+
               {jobTypes.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -196,10 +210,11 @@ const JobFilters = ({ jobs = [] }) => {
 
             <select
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={(e) => updateQuery("location", e.target.value)}
               className={selectClass}
             >
               <option value="all">All Locations</option>
+
               {locations.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -217,7 +232,7 @@ const JobFilters = ({ jobs = [] }) => {
 
             <select
               value={workplace}
-              onChange={(e) => setWorkplace(e.target.value)}
+              onChange={(e) => updateQuery("workplace", e.target.value)}
               className={selectClass}
             >
               <option value="all">All Workplaces</option>
@@ -235,7 +250,7 @@ const JobFilters = ({ jobs = [] }) => {
 
             <select
               value={salary}
-              onChange={(e) => setSalary(e.target.value)}
+              onChange={(e) => updateQuery("salary", e.target.value)}
               className={selectClass}
             >
               <option value="all">Any Salary</option>
@@ -252,15 +267,13 @@ const JobFilters = ({ jobs = [] }) => {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-white">Available Jobs</h3>
 
-        <p className="text-sm text-gray-400">
-          {filteredJobs.length} jobs found
-        </p>
+        <p className="text-sm text-gray-400">{jobs.length} jobs found</p>
       </div>
 
       {/* Job Cards */}
-      {filteredJobs.length > 0 ? (
+      {jobs.length > 0 ? (
         <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredJobs.map((job) => (
+          {jobs.map((job) => (
             <JobCard key={job._id} job={job} />
           ))}
         </section>
@@ -283,6 +296,7 @@ const JobFilters = ({ jobs = [] }) => {
           </button>
         </div>
       )}
+      <JobsPagination pagination={pagination} />
     </div>
   );
 };
